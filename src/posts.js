@@ -1,17 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
+import adminConfig from './admin.json';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const adminEmail = 'quitterdancer@gmail.com';
-const supabase = supabaseUrl && supabaseAnonKey
-  ? createClient(supabaseUrl, supabaseAnonKey, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
-  })
-  : null;
+const POSTS_STORAGE_KEY = 'floweryu-local-posts-v1';
+const ADMIN_SESSION_KEY = 'floweryu-local-admin-v1';
 
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
@@ -23,13 +13,24 @@ const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   hour12: false,
 });
 
-function mapPost(row) {
-  return {
-    id: row.id,
-    text: row.text,
-    page: row.page || 'about',
-    createdAt: Date.parse(row.created_at),
-  };
+function readAllPosts() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(POSTS_STORAGE_KEY) || '[]');
+    if (!Array.isArray(stored)) return [];
+    return stored.filter((post) => (
+      post
+      && typeof post.id === 'string'
+      && typeof post.text === 'string'
+      && typeof post.page === 'string'
+      && Number.isFinite(post.createdAt)
+    ));
+  } catch {
+    return [];
+  }
+}
+
+function writeAllPosts(posts) {
+  localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(posts));
 }
 
 function createActionButton(action, id, text) {
@@ -113,10 +114,8 @@ function createBoard({
   const cancelEditButton = document.querySelector(`#${cancelId}`);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let posts = [];
-  let session = null;
+  let isAdmin = false;
   let editingId = null;
-  let isSaving = false;
-  let requestVersion = 0;
 
   function showEmpty(message) {
     emptyState.textContent = message;
@@ -125,12 +124,12 @@ function createBoard({
 
   function renderPosts() {
     if (posts.length === 0) {
-      showEmpty(session ? '还没有内容，写下第一条吧。' : '还没有内容。');
+      showEmpty(isAdmin ? '还没有内容，写下第一条吧。' : '还没有内容。');
       return;
     }
 
     const fragment = document.createDocumentFragment();
-    posts.forEach((post) => fragment.append(createPostElement(post, Boolean(session))));
+    posts.forEach((post) => fragment.append(createPostElement(post, isAdmin)));
     feed.replaceChildren(fragment);
   }
 
@@ -142,36 +141,32 @@ function createBoard({
     cancelEditButton.hidden = true;
   }
 
-  function applySession(nextSession) {
-    const identityChanged = session?.user?.id !== nextSession?.user?.id;
-    session = nextSession;
-    form.hidden = !session;
-    if (identityChanged) resetComposer();
+  function applySession(nextIsAdmin) {
+    const changed = isAdmin !== nextIsAdmin;
+    isAdmin = nextIsAdmin;
+    form.hidden = !isAdmin;
+    if (changed) resetComposer();
     renderPosts();
   }
 
-  async function load() {
-    const version = ++requestVersion;
-    showEmpty('正在读取内容……');
-    const { data, error } = await supabase
-      .from('posts')
-      .select('id,text,created_at,page')
-      .eq('page', getPage())
-      .order('created_at', { ascending: true });
-
-    if (version !== requestVersion) return;
-    if (error) {
-      showEmpty('内容暂时无法读取，请稍后再试。');
-      return;
-    }
-
-    posts = data.map(mapPost);
+  function load() {
+    const page = getPage();
+    posts = readAllPosts()
+      .filter((post) => post.page === page)
+      .sort((a, b) => a.createdAt - b.createdAt);
     renderPosts();
   }
 
-  form.addEventListener('submit', async (event) => {
+  function persist(nextPosts) {
+    const page = getPage();
+    const otherPosts = readAllPosts().filter((post) => post.page !== page);
+    writeAllPosts([...otherPosts, ...nextPosts]);
+    posts = nextPosts;
+  }
+
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!session || isSaving) return;
+    if (!isAdmin) return;
     const text = textarea.value.trim();
 
     if (!text) {
@@ -181,30 +176,24 @@ function createBoard({
       return;
     }
 
-    isSaving = true;
-    submitButton.disabled = true;
-    feedback.textContent = editingId ? '正在保存修改……' : '正在发布……';
-    const request = editingId
-      ? supabase.from('posts').update({ text }).eq('id', editingId).eq('page', getPage())
-      : supabase.from('posts').insert({ text, page: getPage() });
-    const { data, error } = await request.select('id,text,created_at,page').single();
-    isSaving = false;
-    submitButton.disabled = false;
+    const wasEditing = Boolean(editingId);
+    const nextPosts = wasEditing
+      ? posts.map((post) => post.id === editingId ? { ...post, text } : post)
+      : [...posts, {
+        id: crypto.randomUUID(),
+        text,
+        page: getPage(),
+        createdAt: Date.now(),
+      }];
 
-    if (error) {
-      feedback.textContent = '操作没有完成，请确认管理员登录状态后再试。';
+    try {
+      persist(nextPosts);
+    } catch {
+      feedback.textContent = '保存失败，请检查浏览器是否允许本地存储。';
       return;
     }
 
-    const savedPost = mapPost(data);
-    if (editingId) {
-      posts = posts.map((post) => post.id === editingId ? savedPost : post);
-      feedback.textContent = '修改已保存。';
-    } else {
-      posts.push(savedPost);
-      feedback.textContent = '内容已发布。';
-    }
-
+    feedback.textContent = wasEditing ? '修改已保存。' : '内容已保存在当前浏览器。';
     resetComposer();
     renderPosts();
     requestAnimationFrame(() => {
@@ -220,9 +209,9 @@ function createBoard({
     feedback.textContent = '';
   });
 
-  feed.addEventListener('click', async (event) => {
+  feed.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-action]');
-    if (!button || !session || isSaving) return;
+    if (!button || !isAdmin) return;
     const { action, id } = button.dataset;
     const post = posts.find((item) => item.id === id);
     if (!post) return;
@@ -239,22 +228,12 @@ function createBoard({
 
     if (action === 'delete') {
       if (!window.confirm('确定删除这条内容吗？此操作无法撤销。')) return;
-      isSaving = true;
-      button.disabled = true;
-      const { error } = await supabase
-        .from('posts')
-        .delete()
-        .eq('id', id)
-        .eq('page', getPage());
-      isSaving = false;
-      button.disabled = false;
-
-      if (error) {
-        feedback.textContent = '删除失败，请确认管理员登录状态后再试。';
+      try {
+        persist(posts.filter((item) => item.id !== id));
+      } catch {
+        feedback.textContent = '删除失败，请检查浏览器是否允许本地存储。';
         return;
       }
-
-      posts = posts.filter((item) => item.id !== id);
       if (editingId === id) resetComposer();
       feedback.textContent = '内容已删除。';
       renderPosts();
@@ -274,7 +253,6 @@ function createBoard({
   });
 
   function reset() {
-    requestVersion += 1;
     posts = [];
     feedback.textContent = '';
     resetComposer();
@@ -287,7 +265,7 @@ function getOptionPage() {
   return window.location.hash.match(/^#option-([1-5])$/)?.[0].slice(1) || 'option-1';
 }
 
-export async function initPosts() {
+export function initPosts() {
   const aboutBoard = createBoard({
     formId: 'post-form',
     feedId: 'post-feed',
@@ -315,31 +293,32 @@ export async function initPosts() {
   const authDialog = document.querySelector('#auth-dialog');
   const authDialogClose = document.querySelector('#auth-dialog-close');
   const loginForm = document.querySelector('#login-form');
-  const loginSubmit = document.querySelector('#login-submit');
   const loginFeedback = document.querySelector('#login-feedback');
   const passwordInput = document.querySelector('#admin-password');
-  let session = null;
+  let isAdmin = false;
   let lastRightClickAt = 0;
 
-  function applySession(nextSession) {
-    session = nextSession;
-    logoutButton.hidden = !session;
-    if (session) passwordInput.value = '';
-    aboutBoard.applySession(session);
-    optionBoard.applySession(session);
+  try {
+    isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+  } catch {
+    isAdmin = false;
+  }
+
+  function applySession(nextIsAdmin) {
+    isAdmin = nextIsAdmin;
+    logoutButton.hidden = !isAdmin;
+    if (isAdmin) passwordInput.value = '';
+    aboutBoard.applySession(isAdmin);
+    optionBoard.applySession(isAdmin);
   }
 
   function openLogin() {
-    if (window.location.hash !== '#about' || session) return;
-    loginFeedback.textContent = supabase ? '' : '后端尚未配置，暂时无法登录。';
+    if (window.location.hash !== '#about' || isAdmin) return;
+    loginFeedback.textContent = '';
     passwordInput.value = '';
-    passwordInput.disabled = !supabase;
-    loginSubmit.disabled = !supabase;
+    passwordInput.disabled = false;
     authDialog.showModal();
-    requestAnimationFrame(() => {
-      if (supabase) passwordInput.focus();
-      else authDialogClose.focus();
-    });
+    requestAnimationFrame(() => passwordInput.focus());
   }
 
   aboutAvatar.addEventListener('contextmenu', (event) => {
@@ -369,14 +348,7 @@ export async function initPosts() {
     if (outside) authDialog.close();
   });
 
-  if (!supabase) {
-    applySession(null);
-    document.querySelector('#post-feed-empty').textContent = '后端尚未配置。';
-    document.querySelector('#option-feed-empty').textContent = '后端尚未配置。';
-    return;
-  }
-
-  loginForm.addEventListener('submit', async (event) => {
+  loginForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const password = passwordInput.value;
     if (!password) {
@@ -385,39 +357,31 @@ export async function initPosts() {
       return;
     }
 
-    loginSubmit.disabled = true;
-    loginFeedback.textContent = '正在进入……';
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: adminEmail,
-      password,
-    });
-    loginSubmit.disabled = false;
-
-    if (error) {
+    if (password !== adminConfig.password) {
       loginFeedback.textContent = '密码不正确，请再试一次。';
       passwordInput.select();
       return;
     }
 
-    loginFeedback.textContent = '';
-    applySession(data.session);
-    authDialog.close();
-  });
-
-  logoutButton.addEventListener('click', async () => {
-    logoutButton.disabled = true;
-    const { error } = await supabase.auth.signOut();
-    logoutButton.disabled = false;
-    if (error) {
-      document.querySelector('#post-feedback').textContent = '退出失败，请稍后再试。';
-      return;
+    try {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+    } catch {
+      // The current tab can still use admin mode when session storage is unavailable.
     }
-    applySession(null);
+    loginFeedback.textContent = '';
+    applySession(true);
+    authDialog.close();
+    document.querySelector('#post-feedback').textContent = '已进入本地管理者模式。';
   });
 
-  supabase.auth.onAuthStateChange((event, nextSession) => {
-    applySession(nextSession);
-    if (event === 'SIGNED_IN' && authDialog.open) authDialog.close();
+  logoutButton.addEventListener('click', () => {
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {
+      // The in-memory login state is still cleared below.
+    }
+    applySession(false);
+    document.querySelector('#post-feedback').textContent = '已退出管理者模式。';
   });
 
   window.addEventListener('hashchange', () => {
@@ -426,8 +390,13 @@ export async function initPosts() {
     optionBoard.load();
   });
 
-  const { data, error } = await supabase.auth.getSession();
-  if (error) document.querySelector('#post-feedback').textContent = '登录状态暂时无法读取。';
-  applySession(data.session);
-  await Promise.all([aboutBoard.load(), optionBoard.load()]);
+  window.addEventListener('storage', (event) => {
+    if (event.key !== POSTS_STORAGE_KEY) return;
+    aboutBoard.load();
+    optionBoard.load();
+  });
+
+  applySession(isAdmin);
+  aboutBoard.load();
+  optionBoard.load();
 }
