@@ -86,8 +86,8 @@ echo.
 
 echo ========================================
 echo 完成：本地改动已与 GitHub 同步。
-echo 新提交会触发 GitHub Actions 自动更新网页。
-echo 等 Deploy to GitHub Pages 显示绿色后，线上更新完成。
+echo A new commit triggers GitHub Actions to update the website.
+echo Wait for Deploy to GitHub Pages to turn green.
 echo ========================================
 echo 网页地址：https://quitterdancer-ops.github.io/floweryu/
 echo.
