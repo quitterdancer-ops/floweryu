@@ -6,13 +6,17 @@
     <meta name="theme-color" content="#f5f6f2" />
     <meta name="description" content="个人主页基础草图" />
     <link rel="icon" type="image/svg+xml" href="/floweryu/favicon.svg" />
-    <title>个人主页</title>
-    <script type="module" crossorigin src="/floweryu/assets/index-Caw_yQGY.js"></script>
-    <link rel="stylesheet" crossorigin href="/floweryu/assets/index-BZNnB24_.css">
+    <title>个人主页</title>
+    <script type="module" crossorigin src="/floweryu/assets/index-BPw2Uu9h.js"></script>
+    <link rel="stylesheet" crossorigin href="/floweryu/assets/index-CnsLR1SI.css">
   </head>
   <body>
     <main class="scene" id="home-view" aria-label="个人主页主视觉">
       <h1 class="sr-only">个人主页</h1>
+      <p class="home-motto">
+        <span>Duce!!</span>
+        <span>Avanti!!!</span>
+      </p>
       <img
         class="scene__image"
         src="/floweryu/images/background.jpg"
@@ -33,8 +37,34 @@
           <a class="choice-button" href="#option-2" data-transition-target>Life</a>
           <a class="choice-button" href="#option-3" data-transition-target>Bacheca</a>
           <a class="choice-button" href="#option-4" data-transition-target>选项四</a>
-          <a class="choice-button" href="#option-5" data-transition-target>选项五</a>
+          <a class="choice-button" href="#songs" data-transition-target>songs</a>
         </nav>
+      </div>
+    </main>
+
+    <main class="secondary-view" id="songs-view" aria-labelledby="songs-title" hidden>
+      <img class="scene__image secondary-view__background" src="/floweryu/images/second-background.jpeg" alt="" aria-hidden="true" />
+      <div class="secondary-view__content">
+        <header class="profile">
+          <img class="profile__avatar" src="/floweryu/images/avatar.jpg" alt="Yomi Mizuki 的头像" />
+          <h1 class="profile__name" id="songs-title">Yomi Mizuki</h1>
+        </header>
+        <nav class="choice-list" aria-label="歌曲语言分类">
+          <a class="choice-button" href="#songs-japanese" data-transition-target>日语</a>
+          <a class="choice-button" href="#songs-chinese" data-transition-target>华语</a>
+          <a class="choice-button" href="#songs-english" data-transition-target>英语</a>
+          <a class="choice-button" href="#songs-other" data-transition-target>其他更多语言</a>
+        </nav>
+      </div>
+    </main>
+
+    <main class="option-view song-view" id="song-view" aria-labelledby="song-language-title" hidden>
+      <img class="scene__image option-view__background about-view__background" src="/floweryu/images/second-background.jpeg" alt="" aria-hidden="true" />
+      <div class="song-view__layout">
+        <section class="song-view__content" aria-label="歌曲列表">
+          <h1 class="song-view__title" id="song-language-title">英语</h1>
+          <ul class="song-list" id="song-list"></ul>
+        </section>
       </div>
     </main>
 
@@ -129,12 +159,13 @@
     <aside class="sidebar" id="sidebar" aria-label="个人侧栏" aria-hidden="true" inert>
       <img class="avatar-placeholder" src="/floweryu/images/avatar.jpg" alt="Yomi Mizuki 的头像" />
       <a class="sidebar-button" id="##" href="##">Nel mio mondo</a>
-      <a class="sidebar-button sidebar-button--about" href="#about" data-transition-target>About me</a>
+      <a class="sidebar-button sidebar-button--about" href="#about" data-transition-target hidden>About me</a>
+      <a class="sidebar-button sidebar-button--songs" href="#songs" data-transition-target aria-label="返回歌曲语言选择" hidden>←</a>
     </aside>
 
     <div class="entry-transition" id="entry-transition" aria-hidden="true">
       <div class="entry-transition__circle"></div>
     </div>
-
+
   </body>
 </html>
