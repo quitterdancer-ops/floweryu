@@ -1,3 +1,5 @@
+import { initPosts } from './posts.js';
+
 const sidebar = document.querySelector('#sidebar');
 const edgeTrigger = document.querySelector('#edge-trigger');
 const menuToggle = document.querySelector('#menu-toggle');
@@ -5,6 +7,7 @@ const scrim = document.querySelector('#sidebar-scrim');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const homeView = document.querySelector('#home-view');
 const nextView = document.querySelector('#next-view');
+const aboutView = document.querySelector('#about-view');
 const optionView = document.querySelector('#option-view');
 const optionTitle = document.querySelector('#option-title');
 const entryButton = document.querySelector('.sidebar-button');
@@ -35,17 +38,25 @@ function setSidebar(open, { pinned = false, returnFocus = false } = {}) {
 function renderView() {
   const hash = window.location.hash;
   const showNext = hash === '##';
+  const showAbout = hash === '#about';
   const optionMatch = hash.match(/^#option-([1-5])$/);
-  const showHome = !showNext && !optionMatch;
-  const optionNames = ['选项一', '选项二', '选项三', '选项四', '选项五'];
+  const showHome = !showNext && !showAbout && !optionMatch;
+  const optionNames = ['Game', 'Life', 'Bacheca', '选项四', '选项五'];
 
   homeView.hidden = !showHome;
   nextView.hidden = !showNext;
+  aboutView.hidden = !showAbout;
   optionView.hidden = !optionMatch;
   document.body.classList.toggle('is-secondary', showNext);
-  document.body.classList.toggle('is-option', Boolean(optionMatch));
-  document.title = showNext ? '夜見 ミツキ' : optionMatch ? `${optionNames[Number(optionMatch[1]) - 1]}｜夜見 ミツキ` : '个人主页';
-  entryButton.textContent = showHome ? '进入' : '返回主页';
+  document.body.classList.toggle('is-option', Boolean(optionMatch) || showAbout);
+  document.title = showNext
+    ? 'Yomi Mizuki'
+    : showAbout
+      ? 'About me｜Yomi Mizuki'
+      : optionMatch
+        ? `${optionNames[Number(optionMatch[1]) - 1]}｜Yomi Mizuki`
+        : '个人主页';
+  entryButton.textContent = showHome ? 'Nel mio mondo' : '返回主页';
   entryButton.setAttribute('href', showHome ? '##' : '#home');
 
   if (optionMatch) {
@@ -59,6 +70,7 @@ function renderView() {
 
 window.addEventListener('hashchange', renderView);
 renderView();
+initPosts();
 
 edgeTrigger.addEventListener('pointerenter', () => {
   if (finePointer.matches && !isOpen) {
@@ -86,7 +98,7 @@ scrim.addEventListener('click', () => {
   setSidebar(false, { returnFocus: true });
 });
 
-[nextView, optionView].forEach((view) => {
+[nextView, aboutView, optionView].forEach((view) => {
   view.addEventListener('click', (event) => {
     if (isOpen && !event.target.closest('a, button')) {
       setSidebar(false);

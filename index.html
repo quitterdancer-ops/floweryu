@@ -24,16 +24,48 @@
       <img class="scene__image secondary-view__background" src="/images/second-background.jpeg" alt="" aria-hidden="true" />
       <div class="secondary-view__content">
         <header class="profile">
-          <div class="profile__avatar" role="img" aria-label="第二界面头像预留位置"></div>
-          <h1 class="profile__name" id="next-title">夜見 ミツキ</h1>
+          <img class="profile__avatar" src="/images/avatar.jpg" alt="Yomi Mizuki 的头像" />
+          <h1 class="profile__name" id="next-title">Yomi Mizuki</h1>
         </header>
         <nav class="choice-list" aria-label="五个选项">
-          <a class="choice-button" href="#option-1" data-transition-target>选项一</a>
-          <a class="choice-button" href="#option-2" data-transition-target>选项二</a>
-          <a class="choice-button" href="#option-3" data-transition-target>选项三</a>
+          <a class="choice-button" href="#option-1" data-transition-target>Game</a>
+          <a class="choice-button" href="#option-2" data-transition-target>Life</a>
+          <a class="choice-button" href="#option-3" data-transition-target>Bacheca</a>
           <a class="choice-button" href="#option-4" data-transition-target>选项四</a>
           <a class="choice-button" href="#option-5" data-transition-target>选项五</a>
         </nav>
+      </div>
+    </main>
+
+    <main class="option-view about-view" id="about-view" aria-labelledby="about-title" hidden>
+      <img class="scene__image option-view__background about-view__background" src="/images/second-background.jpeg" alt="" aria-hidden="true" />
+      <div class="option-view__content about-view__content">
+        <header class="profile about-view__profile">
+          <img class="profile__avatar" src="/images/avatar.jpg" alt="Yomi Mizuki 的头像" />
+          <h1 class="about-view__name" id="about-title">Yomi Mizuki</h1>
+        </header>
+
+        <section class="post-feed" id="post-feed" aria-label="已发布的动态" aria-live="polite">
+          <p class="post-feed__empty" id="post-feed-empty">正在读取动态……</p>
+        </section>
+
+        <form class="post-composer" id="post-form" novalidate hidden>
+          <label class="sr-only" for="post-content">发布一条新动态</label>
+          <textarea
+            id="post-content"
+            name="content"
+            rows="3"
+            maxlength="1000"
+            placeholder="写点什么……"
+            aria-describedby="post-feedback"
+          ></textarea>
+          <div class="post-composer__footer">
+            <p class="post-composer__feedback" id="post-feedback" role="status"></p>
+            <button class="post-composer__cancel" id="cancel-edit" type="button" hidden>取消编辑</button>
+            <button class="post-composer__submit" id="post-submit" type="submit">发布动态</button>
+          </div>
+        </form>
+        <button class="auth-toggle" id="auth-toggle" type="button">管理员登录</button>
       </div>
     </main>
 
@@ -43,6 +75,18 @@
         <h1 class="option-view__title" id="option-title">选项</h1>
       </div>
     </main>
+
+    <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
+      <form class="auth-dialog__form" id="login-form" novalidate>
+        <button class="auth-dialog__close" id="auth-dialog-close" type="button" aria-label="关闭登录窗口">×</button>
+        <h2 id="auth-dialog-title">管理员登录</h2>
+        <p class="auth-dialog__description">输入管理员邮箱，登录链接会发送到你的邮箱。</p>
+        <label for="admin-email">邮箱</label>
+        <input id="admin-email" name="email" type="email" autocomplete="username" required />
+        <p class="auth-dialog__feedback" id="login-feedback" role="status"></p>
+        <button class="auth-dialog__submit" id="login-submit" type="submit">发送登录链接</button>
+      </form>
+    </dialog>
 
     <div class="edge-trigger" id="edge-trigger" aria-hidden="true"></div>
 
@@ -62,8 +106,9 @@
     <button class="sidebar-scrim" id="sidebar-scrim" type="button" aria-label="关闭侧栏" tabindex="-1"></button>
 
     <aside class="sidebar" id="sidebar" aria-label="个人侧栏" aria-hidden="true" inert>
-      <div class="avatar-placeholder" role="img" aria-label="头像预留位置"></div>
-      <a class="sidebar-button" id="##" href="##">进入</a>
+      <img class="avatar-placeholder" src="/images/avatar.jpg" alt="Yomi Mizuki 的头像" />
+      <a class="sidebar-button" id="##" href="##">Nel mio mondo</a>
+      <a class="sidebar-button sidebar-button--about" href="#about" data-transition-target>About me</a>
     </aside>
 
     <div class="entry-transition" id="entry-transition" aria-hidden="true">
