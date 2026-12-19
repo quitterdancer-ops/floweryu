@@ -1,8 +1,15 @@
 create table if not exists public.posts (
   id uuid primary key default gen_random_uuid(),
   text text not null check (char_length(text) between 1 and 1000),
+  page text not null default 'about',
   created_at timestamptz not null default now()
 );
+
+alter table public.posts add column if not exists page text not null default 'about';
+alter table public.posts drop constraint if exists posts_page_check;
+alter table public.posts add constraint posts_page_check
+  check (page = 'about' or page ~ '^option-[1-5]$');
+create index if not exists posts_page_created_at_idx on public.posts (page, created_at);
 
 alter table public.posts enable row level security;
 

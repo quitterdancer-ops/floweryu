@@ -41,7 +41,7 @@
       <img class="scene__image option-view__background about-view__background" src="/images/second-background.jpeg" alt="" aria-hidden="true" />
       <div class="option-view__content about-view__content">
         <header class="profile about-view__profile">
-          <img class="profile__avatar" src="/images/avatar.jpg" alt="Yomi Mizuki 的头像" />
+          <img class="profile__avatar" id="about-avatar" src="/images/avatar.jpg" alt="Yomi Mizuki 的头像" tabindex="0" />
           <h1 class="about-view__name" id="about-title">Yomi Mizuki</h1>
         </header>
 
@@ -62,29 +62,49 @@
           <div class="post-composer__footer">
             <p class="post-composer__feedback" id="post-feedback" role="status"></p>
             <button class="post-composer__cancel" id="cancel-edit" type="button" hidden>取消编辑</button>
+            <button class="post-composer__cancel" id="logout-button" type="button" hidden>退出管理员模式</button>
             <button class="post-composer__submit" id="post-submit" type="submit">发布动态</button>
           </div>
         </form>
-        <button class="auth-toggle" id="auth-toggle" type="button">管理员登录</button>
       </div>
     </main>
 
     <main class="option-view" id="option-view" aria-labelledby="option-title" hidden>
-      <img class="scene__image option-view__background" src="/images/second-background.jpeg" alt="" aria-hidden="true" />
-      <div class="option-view__content">
+      <img class="scene__image option-view__background about-view__background" src="/images/second-background.jpeg" alt="" aria-hidden="true" />
+      <div class="option-view__content about-view__content option-board__content">
         <h1 class="option-view__title" id="option-title">选项</h1>
+
+        <section class="post-feed" id="option-feed" aria-label="已发布的内容" aria-live="polite">
+          <p class="post-feed__empty" id="option-feed-empty">正在读取内容……</p>
+        </section>
+
+        <form class="post-composer" id="option-form" novalidate hidden>
+          <label class="sr-only" for="option-content">在这个选项页发布内容</label>
+          <textarea
+            id="option-content"
+            name="content"
+            rows="3"
+            maxlength="1000"
+            placeholder="写点什么……"
+            aria-describedby="option-feedback"
+          ></textarea>
+          <div class="post-composer__footer">
+            <p class="post-composer__feedback" id="option-feedback" role="status"></p>
+            <button class="post-composer__cancel" id="option-cancel-edit" type="button" hidden>取消编辑</button>
+            <button class="post-composer__submit" id="option-submit" type="submit">发布内容</button>
+          </div>
+        </form>
       </div>
     </main>
 
     <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
       <form class="auth-dialog__form" id="login-form" novalidate>
         <button class="auth-dialog__close" id="auth-dialog-close" type="button" aria-label="关闭登录窗口">×</button>
-        <h2 id="auth-dialog-title">管理员登录</h2>
-        <p class="auth-dialog__description">输入管理员邮箱，登录链接会发送到你的邮箱。</p>
-        <label for="admin-email">邮箱</label>
-        <input id="admin-email" name="email" type="email" autocomplete="username" required />
+        <h2 id="auth-dialog-title">Ingresso in un nuovo mondo.</h2>
+        <label for="admin-password">Password</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required autofocus />
         <p class="auth-dialog__feedback" id="login-feedback" role="status"></p>
-        <button class="auth-dialog__submit" id="login-submit" type="submit">发送登录链接</button>
+        <button class="auth-dialog__submit" id="login-submit" type="submit">Via</button>
       </form>
     </dialog>
 
