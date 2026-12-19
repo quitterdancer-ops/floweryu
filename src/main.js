@@ -191,16 +191,26 @@ function runTransition(event, targetHash) {
   isTransitioning = true;
   setSidebar(false);
 
-  entryCircle.style.left = `${originX}px`;
-  entryCircle.style.top = `${originY}px`;
-  entryCircle.style.width = `${diameter}px`;
-  entryCircle.style.height = `${diameter}px`;
+  entryCircle.getAnimations().forEach((animation) => animation.cancel());
   entryTransition.className = 'entry-transition is-active';
 
-  void entryCircle.offsetWidth;
-  requestAnimationFrame(() => {
-    entryTransition.classList.add('is-expanding');
-  });
+  const geometry = {
+    left: `${originX}px`,
+    top: `${originY}px`,
+    width: `${diameter}px`,
+    height: `${diameter}px`,
+  };
+  entryCircle.animate(
+    [
+      { ...geometry, transform: 'translate(-50%, -50%) scale(0)' },
+      { ...geometry, transform: 'translate(-50%, -50%) scale(1)' },
+    ],
+    {
+      duration: 480,
+      easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+      fill: 'forwards',
+    },
+  );
 
   window.setTimeout(() => {
     window.location.hash = targetHash;
@@ -212,6 +222,7 @@ function runTransition(event, targetHash) {
 
   window.setTimeout(() => {
     entryTransition.className = 'entry-transition';
+    entryCircle.getAnimations().forEach((animation) => animation.cancel());
     isTransitioning = false;
   }, 1280);
 }
