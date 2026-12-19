@@ -1,4 +1,5 @@
 import { initPosts } from './posts.js';
+import songData from './songs.json';
 
 const sidebar = document.querySelector('#sidebar');
 const edgeTrigger = document.querySelector('#edge-trigger');
@@ -7,13 +8,23 @@ const scrim = document.querySelector('#sidebar-scrim');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const homeView = document.querySelector('#home-view');
 const nextView = document.querySelector('#next-view');
+const songsView = document.querySelector('#songs-view');
 const aboutView = document.querySelector('#about-view');
 const optionView = document.querySelector('#option-view');
+const songView = document.querySelector('#song-view');
 const optionTitle = document.querySelector('#option-title');
+const songLanguageTitle = document.querySelector('#song-language-title');
+const songList = document.querySelector('#song-list');
 const entryButton = document.querySelector('.sidebar-button');
+const aboutEntryButton = document.querySelector('.sidebar-button--about');
+const songsBackButton = document.querySelector('.sidebar-button--songs');
 const entryTransition = document.querySelector('#entry-transition');
 const entryCircle = document.querySelector('.entry-transition__circle');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const songPages = Object.fromEntries(
+  Object.entries(songData).map(([language, page]) => [`#songs-${language}`, page]),
+);
 
 let isOpen = false;
 let isPinned = false;
@@ -35,33 +46,80 @@ function setSidebar(open, { pinned = false, returnFocus = false } = {}) {
   }
 }
 
+function renderSongPage(page) {
+  songLanguageTitle.textContent = page.title;
+  songList.replaceChildren();
+
+  if (page.songs.length === 0) {
+    const emptyItem = document.createElement('li');
+    emptyItem.className = 'song-list__empty';
+    emptyItem.textContent = '这个分类还没有添加歌曲。';
+    songList.append(emptyItem);
+    return;
+  }
+
+  page.songs.forEach(({ title, artist, comment }) => {
+    const item = document.createElement('li');
+    item.className = 'song-entry';
+
+    const heading = document.createElement('h2');
+    heading.className = 'song-entry__title';
+    heading.textContent = title;
+
+    const artistName = document.createElement('span');
+    artistName.className = 'song-entry__artist';
+    artistName.textContent = ` — ${artist}`;
+    heading.append(artistName);
+
+    const commentText = document.createElement('p');
+    commentText.className = 'song-entry__comment';
+    commentText.textContent = comment;
+
+    item.append(heading, commentText);
+    songList.append(item);
+  });
+}
+
 function renderView() {
   const hash = window.location.hash;
   const showNext = hash === '##';
+  const showSongs = hash === '#songs';
   const showAbout = hash === '#about';
-  const optionMatch = hash.match(/^#option-([1-5])$/);
-  const showHome = !showNext && !showAbout && !optionMatch;
-  const optionNames = ['Game', 'Life', 'Bacheca', '选项四', '选项五'];
+  const songPage = songPages[hash];
+  const showSong = Boolean(songPage);
+  const optionMatch = hash.match(/^#option-([1-4])$/);
+  const showHome = !showNext && !showSongs && !showAbout && !showSong && !optionMatch;
+  const optionNames = ['Game', 'Life', 'Bacheca', '选项四'];
 
   homeView.hidden = !showHome;
   nextView.hidden = !showNext;
+  songsView.hidden = !showSongs;
   aboutView.hidden = !showAbout;
   optionView.hidden = !optionMatch;
-  document.body.classList.toggle('is-secondary', showNext);
-  document.body.classList.toggle('is-option', Boolean(optionMatch) || showAbout);
-  document.title = showNext
-    ? 'Yomi Mizuki'
-    : showAbout
-      ? 'About me｜Yomi Mizuki'
-      : optionMatch
-        ? `${optionNames[Number(optionMatch[1]) - 1]}｜Yomi Mizuki`
-        : '个人主页';
-  entryButton.textContent = showHome ? 'Nel mio mondo' : '返回主页';
-  entryButton.setAttribute('href', showHome ? '##' : '#home');
+  songView.hidden = !showSong;
+  document.body.classList.toggle('is-secondary', showNext || showSongs);
+  document.body.classList.toggle('is-option', Boolean(optionMatch) || showAbout || showSong);
 
-  if (optionMatch) {
+  if (showNext) {
+    document.title = 'Yomi Mizuki';
+  } else if (showSongs) {
+    document.title = 'songs｜Yomi Mizuki';
+  } else if (showAbout) {
+    document.title = 'About me｜Yomi Mizuki';
+  } else if (showSong) {
+    document.title = `${songPage.title}｜songs｜Yomi Mizuki`;
+    renderSongPage(songPage);
+  } else if (optionMatch) {
+    document.title = `${optionNames[Number(optionMatch[1]) - 1]}｜Yomi Mizuki`;
     optionTitle.textContent = optionNames[Number(optionMatch[1]) - 1];
+  } else {
+    document.title = '个人主页';
   }
+
+  aboutEntryButton.hidden = !showHome;
+  songsBackButton.hidden = !showSong;
+  entryButton.textContent = showHome ? 'Nel mio mondo' : 'Torna alla home';
+  entryButton.setAttribute('href', showHome ? '##' : '#home');
 
   if (isOpen) {
     setSidebar(false);
@@ -98,7 +156,7 @@ scrim.addEventListener('click', () => {
   setSidebar(false, { returnFocus: true });
 });
 
-[nextView, aboutView, optionView].forEach((view) => {
+[nextView, songsView, aboutView, optionView, songView].forEach((view) => {
   view.addEventListener('click', (event) => {
     if (isOpen && !event.target.closest('a, button')) {
       setSidebar(false);

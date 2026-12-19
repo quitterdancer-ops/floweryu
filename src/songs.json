@@ -1,0 +1,29 @@
+{
+  "japanese": {
+    "title": "日语",
+    "songs": []
+  },
+  "chinese": {
+    "title": "华语",
+    "songs": []
+  },
+  "english": {
+    "title": "英语",
+    "songs": [
+      {
+        "title": "If the sun burns out tonight",
+        "artist": "Valorant",
+        "comment": "一些个人评论、感触。"
+      },
+      {
+        "title": "One More Light",
+        "artist": "Linkin Park",
+        "comment": "一些个人评论、感触。"
+      }
+    ]
+  },
+  "other": {
+    "title": "其他更多语言",
+    "songs": []
+  }
+}
