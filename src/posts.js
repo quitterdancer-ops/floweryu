@@ -331,17 +331,15 @@ export async function initPosts() {
 
   function openLogin() {
     if (window.location.hash !== '#about' || session) return;
-    loginFeedback.textContent = '';
+    loginFeedback.textContent = supabase ? '' : '后端尚未配置，暂时无法登录。';
     passwordInput.value = '';
+    passwordInput.disabled = !supabase;
+    loginSubmit.disabled = !supabase;
     authDialog.showModal();
-    requestAnimationFrame(() => passwordInput.focus());
-  }
-
-  if (!supabase) {
-    applySession(null);
-    document.querySelector('#post-feed-empty').textContent = '后端尚未配置。';
-    document.querySelector('#option-feed-empty').textContent = '后端尚未配置。';
-    return;
+    requestAnimationFrame(() => {
+      if (supabase) passwordInput.focus();
+      else authDialogClose.focus();
+    });
   }
 
   aboutAvatar.addEventListener('contextmenu', (event) => {
@@ -370,6 +368,13 @@ export async function initPosts() {
       || event.clientY < rect.top || event.clientY > rect.bottom;
     if (outside) authDialog.close();
   });
+
+  if (!supabase) {
+    applySession(null);
+    document.querySelector('#post-feed-empty').textContent = '后端尚未配置。';
+    document.querySelector('#option-feed-empty').textContent = '后端尚未配置。';
+    return;
+  }
 
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
