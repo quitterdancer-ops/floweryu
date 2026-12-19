@@ -11,12 +11,23 @@
         "title": " Mr. \"Broken Heart\" ",
         "artist": "松下優也",
         "comment": "25年听到的一首歌，完全符合我当时的心境"
+      },
+      {
+        "title": " セツナの愛 ",
+        "artist": "GRANRODEO",
+        "comment": "·"
       }
     ]
   },
   "chinese": {
     "title": "华语",
-    "songs": []
+    "songs": [
+      {
+        "title": "秋天不回来",
+        "artist": "王强",
+        "comment": "在每个想你的夜里 我哭的好无力"
+      }
+    ]
   },
   "english": {
     "title": "英语",
@@ -35,11 +46,22 @@
         "title": "Call your name <Gv>",
         "artist": "澤野弘之、R!N/Gemie",
         "comment": "......"
+      },
+      {
+        "title": "Wake Me Up",
+        "artist": "The Weeknd",
+        "comment": " \"因为我惶恐 你的爱 不过是我的幻梦一场\" "
       }
     ]
   },
   "other": {
     "title": "其他更多语言",
-    "songs": []
+    "songs": [
+      {
+        "title": "Bello Ciao",
+        "artist": "Paradox Interactive Version",
+        "comment": "Bisogna ammetterlo, xx ha davvero talento nella produzione musicale."
+      }
+    ]
   }
 }
