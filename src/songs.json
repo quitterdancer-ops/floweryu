@@ -1,7 +1,18 @@
 {
   "japanese": {
     "title": "日语",
-    "songs": []
+    "songs": [
+      {
+        "title": "min～眠～",
+        "artist": "サリー",
+        "comment": "見送るだけしかないから"
+      },
+      {
+        "title": "If the sun burns out tonight",
+        "artist": "VALORANT、Grabbitz、Oli Sykes",
+        "comment": "Would you let me go or hold me tight?"
+      }
+    ]
   },
   "chinese": {
     "title": "华语",
@@ -12,13 +23,18 @@
     "songs": [
       {
         "title": "If the sun burns out tonight",
-        "artist": "Valorant",
-        "comment": "一些个人评论、感触。"
+        "artist": "VALORANT、Grabbitz、Oli Sykes",
+        "comment": "Would you let me go or hold me tight?"
       },
       {
         "title": "One More Light",
         "artist": "Linkin Park",
-        "comment": "一些个人评论、感触。"
+        "comment": "Well , I do"
+      },
+      {
+        "title": "Call your name <Gv>",
+        "artist": "澤野弘之、R!N/Gemie",
+        "comment": "......"
       }
     ]
   },
